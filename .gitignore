@@ -1,0 +1,89 @@
+node_modules/
+dist/
+build/
+coverage/
+
+# Çevre değişkenleri ve gizli anahtarlar
+.env
+.env.*
+!.env.example
+
+# Tarayıcı Oturumu (Çerezler ve Token'lar - Asla Yüklenmemeli)
+# chrome-session, chrome-session-kimi, chrome-session-<provider> hepsini kapsar
+chrome-session*/
+chrome-session*
+
+# Discovery çıktısı (Authorization token içerir - Asla Yüklenmemeli)
+discovery-output.json
+
+# Debug çıktısı (model yanıtı/kod içerebilir)
+debug-last-response.txt
+
+# DeepSeek PoW WASM (DeepSeek'e ait indirilen asset — `npm run discover:wasm` ile üretilir)
+pow/
+
+# Loglar ve Hatalar
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+proxy.log
+
+# İşletim sistemi kalıntıları
+.DS_Store
+Thumbs.db
+
+# ============================================================
+# AI asistan artefaktları — hiçbiri repoya girmemeli
+# ============================================================
+
+# Bu projeye ait AI analiz/planlama notları
+plan.md
+plan*.md
+bugs.md
+review.md
+devam.md
+notes.md
+TODO.ai.md
+debug-last-response.txt
+
+# Claude Code / Claude
+.claude/
+.claude.json
+CLAUDE.md
+CLAUDE.local.md
+.anthropic/
+
+# Cursor
+.cursor/
+.cursorrules
+.cursorignore
+
+# Aider
+.aider*
+.aider.chat.history.md
+.aider.input.history
+
+# GitHub Copilot / diğer asistanlar
+.github/copilot-instructions.md
+AGENTS.md
+GEMINI.md
+.gemini/
+.continue/
+.windsurf/
+.windsurfrules
+.clinerules
+.roo/
+.roomodes
+.codeium/
+.tabnine*
+
+# IDE ve Editör dosyaları
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

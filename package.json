@@ -1,0 +1,50 @@
+{
+  "name": "openclaude",
+  "version": "1.0.0",
+  "description": "Claude Code CLI'ı ücretsiz web-chat LLM'lerine (DeepSeek, ileride Kimi) yönlendiren, provider-bağımsız yerel reverse proxy (Anthropic API köprüsü).",
+  "main": "dist/server.js",
+  "bin": {
+    "openclaude": "dist/cli.js"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "postinstall": "playwright install chromium",
+    "start": "ts-node src/server.ts",
+    "build": "tsc",
+    "dev": "ts-node-dev --respawn --transpile-only src/server.ts",
+    "discover": "ts-node src/discover.ts",
+    "discover:wasm": "ts-node src/discoverWasm.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "claude": "ts-node src/cli.ts"
+  },
+  "keywords": [
+    "claude-code",
+    "deepseek",
+    "anthropic",
+    "proxy",
+    "llm",
+    "playwright"
+  ],
+  "dependencies": {
+    "@anthropic-ai/tokenizer": "^0.0.4",
+    "ajv": "^8.20.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2",
+    "jsonrepair": "^3.14.0",
+    "playwright": "^1.43.1",
+    "playwright-extra": "^4.3.6",
+    "puppeteer-extra-plugin-stealth": "^2.11.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.12.7",
+    "ts-node": "^10.9.2",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.5",
+    "vitest": "^4.1.9"
+  }
+}
