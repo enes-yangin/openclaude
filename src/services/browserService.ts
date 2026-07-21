@@ -180,24 +180,30 @@ export class BrowserService {
         throw new Error('CLIENT_ABORTED: İstek başlamadan iptal edildi.');
       }
 
-      // Sağlık + RECOVERY: sayfa yoksa (pencere kapandı) veya oturum bozuksa
-      // bir kez yeniden başlatmayı dene — kullanıcıyı süreci elle yeniden
-      // başlatmaya zorlamadan kendini toparlasın. Önce close() ile cache'li
-      // initPromise sıfırlanır ki initialize() gerçekten yeniden çalışsın.
-      if (!this.page || !(await this.healthCheck())) {
-        console.warn('[BrowserService] Sağlık kontrolü başarısız — yeniden başlatma deneniyor...');
-        await this.close().catch(() => {});
+      // RECOVERY: YALNIZCA sayfa gerçekten yoksa (pencere kapatıldı/çöktü) yeniden başlat.
+      // Sayfa AÇIKKEN asla close() etme — kullanıcı o pencerede giriş yapıyor veya
+      // Cloudflare doğrulaması çözülüyor olabilir; kapatmak aç/kapa döngüsü yaratır.
+      if (!this.page) {
+        console.warn('[BrowserService] Tarayıcı kapalı — yeniden başlatılıyor...');
         await this.initialize();
       }
       if (!this.page) {
         throw new Error('OTURUM_YOK: Tarayıcı başlatılamadı. Playwright/Chromium kurulumunu kontrol edin.');
       }
 
+      // Sayfa var ama sağlıksız (Cloudflare duvarı vb.) → KAPATMA, kullanıcıya bildir.
+      if (!(await this.healthCheck())) {
+        throw new Error(
+          'OTURUM_KAPANDI: DeepSeek doğrulama/Cloudflare ekranı bekliyor. ' +
+          'Açık tarayıcı penceresinden doğrulamayı geçin. (Pencereyi KAPATMAYIN.)'
+        );
+      }
+
       const currentToken = this.authToken;
       if (!currentToken) {
         throw new Error(
-          'TOKEN_YOK: DeepSeek Authorization token yakalanamadı. ' +
-          'Açık tarayıcıda giriş yapıp birkaç saniye bekleyin.'
+          'TOKEN_YOK: DeepSeek Authorization token henüz yakalanamadı. ' +
+          'Açık tarayıcı penceresinden DeepSeek hesabınıza giriş yapın, birkaç saniye sonra tekrar deneyin. (Pencereyi KAPATMAYIN.)'
         );
       }
 
@@ -395,10 +401,11 @@ export class BrowserService {
       this.consecutiveErrors++;
       let baseMsg = '';
       if (this.consecutiveErrors >= this.MAX_CONSECUTIVE_ERRORS) {
-        // RECOVERY: art arda hata → tarayıcıyı kapat; sonraki istek temiz re-init eder.
-        baseMsg = 'UYARI: Art arda 3 hata — tarayıcı sıfırlanıyor, sonraki istek yeniden başlatacak.';
-        await this.close().catch(() => {});
-        this.consecutiveErrors = 0;
+        // NOT: Burada close() ÇAĞIRMIYORUZ. Art arda hataların en yaygın sebebi
+        // "henüz giriş yapılmadı" (TOKEN_YOK) — tarayıcıyı kapatmak kullanıcının
+        // giriş yapmasını imkansızlaştırır ve aç/kapa döngüsü yaratır.
+        // Gerçek çökme/kapanma zaten page/context 'close' event'i ile ele alınıyor.
+        baseMsg = 'UYARI: Art arda hata — açık tarayıcı penceresinden giriş yapıp doğrulamayı geçtiğinizden emin olun.';
       }
 
       throw new Error(`FETCH_INJECTION_HATASI: ${err.message}. ${baseMsg}`);
